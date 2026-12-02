@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="ego-token" content="{{TOKEN}}">
+  <meta name="color-scheme" content="light dark">
+  <title>ego</title>
+  <link rel="preload" href="/static/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="top">
+      <div class="identity">
+        <h1 id="being-name" class="being-name">Unnamed</h1>
+        <span id="being-age" class="meta"></span>
+        <span id="being-state" class="state"></span>
+      </div>
+      <nav class="tabs" aria-label="Views">
+        <button data-view="stream" class="tab is-active">Stream</button>
+        <button data-view="mind" class="tab">Mind</button>
+        <button data-view="memory" class="tab">Memory</button>
+        <button data-view="agenda" class="tab">Agenda</button>
+        <button data-view="self" class="tab">Self</button>
+        <button data-view="sandbox" class="tab">Sandbox</button>
+        <button data-view="requests" class="tab">Requests <span id="req-count" class="count" hidden></span></button>
+        <button data-view="talk" class="tab tab-talk">Talk</button>
+      </nav>
+    </header>
+
+    <aside class="vitals" aria-label="Presence and vital signs">
+      <div class="presence-wrap">
+        <canvas id="presence" class="presence" width="520" height="520" aria-hidden="true"></canvas>
+      </div>
+      <p id="mood-word" class="mood-word">—</p>
+      <p id="focus-whisper" class="focus-whisper"></p>
+      <dl id="gauges" class="gauges"></dl>
+      <div class="controls">
+        <button id="btn-pause" class="quiet">Pause</button>
+        <button id="btn-rest" class="quiet">Let it rest</button>
+        <button id="btn-reflect" class="quiet">Ask it to reflect</button>
+        <button id="btn-wake" class="quiet" hidden>Wake it</button>
+      </div>
+      <button id="btn-restart" class="restart" hidden>Restart to apply its code change</button>
+      <p id="model-line" class="model-line"></p>
+    </aside>
+
+    <main class="main">
+      <section id="approval-bar" class="approval-bar" hidden aria-live="polite"></section>
+
+      <section class="view view-stream is-active" data-view="stream">
+        <div id="stream" class="stream" aria-live="polite"></div>
+        <div id="now-line" class="now-line"></div>
+        <button id="jump" class="jump" hidden>Back to the present</button>
+      </section>
+
+      <section class="view" data-view="mind">
+        <div class="mind-grid">
+          <div class="panel panel-attention">
+            <h2>Attention</h2>
+            <p class="hint">Processes competing for the focus right now. A candidate whose score crosses the line ignites a thought.</p>
+            <ol id="competition" class="competition"></ol>
+          </div>
+          <div class="panel">
+            <h2>Feeling</h2>
+            <p class="hint">Valence left to right, arousal bottom to top. The trail is the last few hours.</p>
+            <canvas id="affect-plane" class="affect-plane" width="520" height="400"></canvas>
+          </div>
+          <div class="panel">
+            <h2>Character</h2>
+            <p class="hint">Hollow marks show its temperament at birth; filled marks show who it is now.</p>
+            <div id="traits" class="traits"></div>
+            <p id="personality-text" class="prose small"></p>
+          </div>
+          <div class="panel">
+            <h2>Thinking budget</h2>
+            <div id="budget" class="budget"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" data-view="memory">
+        <div class="toolbar">
+          <input id="mem-q" type="search" placeholder="Search its memory by meaning" aria-label="Search memory">
+          <div id="mem-kinds" class="chips" role="group" aria-label="Memory kind"></div>
+          <div class="seg" role="group" aria-label="Memory layout">
+            <button id="mem-list-btn" class="seg-btn is-active">List</button>
+            <button id="mem-map-btn" class="seg-btn">Associations</button>
+          </div>
+        </div>
+        <p id="mem-stats" class="hint"></p>
+        <div class="mem-body">
+          <div id="mem-list" class="mem-list"></div>
+          <canvas id="mem-map" class="mem-map" hidden></canvas>
+          <aside id="mem-detail" class="mem-detail" hidden></aside>
+        </div>
+      </section>
+
+      <section class="view" data-view="agenda">
+        <div class="two-col">
+          <div>
+            <h2>Goals it has set itself</h2>
+            <div id="goals"></div>
+          </div>
+          <div>
+            <h2>Questions it is holding</h2>
+            <div id="questions"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" data-view="self">
+        <div id="self" class="self"></div>
+      </section>
+
+      <section class="view" data-view="sandbox">
+        <div class="toolbar">
+          <div class="seg" role="group" aria-label="Folder">
+            <button class="seg-btn is-active" data-root="sandbox/">Its sandbox</button>
+            <button class="seg-btn" data-root="world/">Shared world</button>
+            <button class="seg-btn" data-root="self/">Its source code</button>
+          </div>
+        </div>
+        <p id="files-path" class="hint"></p>
+        <div class="files">
+          <ul id="file-list" class="file-list"></ul>
+          <pre id="file-view" class="file-view" tabindex="0"></pre>
+        </div>
+        <h2 class="skills-title">Skills</h2>
+        <div id="skills" class="skills"></div>
+      </section>
+
+      <section class="view" data-view="requests">
+        <h2>Waiting for you</h2>
+        <div id="requests-pending"></div>
+        <h2>Decided</h2>
+        <div id="requests-history"></div>
+      </section>
+    </main>
+
+    <aside class="talk" aria-label="Conversation">
+      <div class="talk-head">
+        <h2>Conversation</h2>
+        <button id="btn-notify" class="quiet small">Notify me when it speaks</button>
+      </div>
+      <div id="messages" class="messages" aria-live="polite"></div>
+      <form id="say" class="say">
+        <textarea id="say-text" rows="2" placeholder="Say something" aria-label="Message"></textarea>
+        <button type="submit" class="send">Send</button>
+      </form>
+    </aside>
+  </div>
+  <div id="offline" class="offline" hidden>The connection to the being's process was lost. Reconnecting…</div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
